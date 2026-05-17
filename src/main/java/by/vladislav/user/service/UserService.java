@@ -2,6 +2,10 @@ package by.vladislav.user.service;
 
 import java.time.Instant;
 
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -16,6 +20,7 @@ import by.vladislav.user.repository.UserRepository;
 import by.vladislav.user.specification.UserSpecification;
 import lombok.RequiredArgsConstructor;
 
+@CacheConfig(cacheNames = "users")
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -34,6 +39,7 @@ public class UserService {
     return userMapper.toDto(savedEntity);
   }
 
+  @Cacheable(key = "#id")
   @Transactional(readOnly = true)
   public UserDto findById(Long id) {
     User entity = userRepository.findById(id).orElseThrow(
@@ -52,6 +58,7 @@ public class UserService {
     return page.map(userMapper::toDto);
   }
 
+  @CachePut(key = "#id")
   @Transactional
   public UserDto updateById(UserDto dto, Long id) {
     User user = userRepository.findById(id).orElseThrow(
@@ -79,6 +86,7 @@ public class UserService {
     entity.setIsActive(false);
   }
 
+  @CacheEvict(key = "#id")
   @Transactional
   public void deleteById(Long id) {
     if (!userRepository.existsById(id)) {

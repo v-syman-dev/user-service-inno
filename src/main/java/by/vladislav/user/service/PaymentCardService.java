@@ -1,5 +1,9 @@
 package by.vladislav.user.service;
 
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -16,6 +20,7 @@ import by.vladislav.user.repository.UserRepository;
 import by.vladislav.user.specification.PaymentCardSpecification;
 import lombok.RequiredArgsConstructor;
 
+@CacheConfig(cacheNames = "cards")
 @RequiredArgsConstructor
 @Service
 public class PaymentCardService {
@@ -36,6 +41,7 @@ public class PaymentCardService {
     return cardMapper.toDto(savedEntity);
   }
 
+  @Cacheable(key = "#id")
   @Transactional(readOnly = true)
   public PaymentCardDto findById(Long id) {
     PaymentCard entity = cardRepository.findById(id).orElseThrow(
@@ -57,6 +63,7 @@ public class PaymentCardService {
     return page.map(cardMapper::toDto);
   }
 
+  @CachePut(key = "#id")
   @Transactional
   public PaymentCardDto updateById(PaymentCardDto dto, Long id) {
     PaymentCard entity = cardRepository.findById(id).orElseThrow(
@@ -84,6 +91,7 @@ public class PaymentCardService {
   }
 
   @Transactional
+  @CacheEvict(key = "#id")
   public void deleteById(Long id) {
     if (!cardRepository.existsById(id)) {
       throw new EntityNotFoundException("Payment card", "id", id);
